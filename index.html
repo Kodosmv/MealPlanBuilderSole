@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meal Plan Builder — Alejandro Serrano Coaching</title>
     
+    <link rel="icon" href="data:,">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
@@ -18,72 +18,62 @@
             --bg-light: #f4f7f6;
         }
 
-        body { 
-            background-color: var(--bg-light); 
-            color: #1a1a1a; 
-            font-family: 'Segoe UI', sans-serif;
-        }
+        body { background-color: var(--bg-light); color: #1a1a1a; font-family: 'Segoe UI', sans-serif; }
         
         .header-custom {
-            background: var(--brand-orange);
-            color: #fff;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 12px rgba(255, 107, 26, 0.2);
+            background: var(--brand-orange); color: #fff; border-radius: 12px;
+            padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(255, 107, 26, 0.2);
         }
-
-        .target-item {
-            background: #fff;
-            border-left: 4px solid #ddd;
-            padding: 12px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
-
-        .meal-block {
-            background: #fff;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            margin-bottom: 2rem;
-        }
-
-        .meal-header {
-            padding: 1rem 1.5rem;
-            color: white;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
+        .target-item { background: #fff; border-left: 4px solid #ddd; padding: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .meal-block { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .meal-header { padding: 1rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s;}
+        .meal-header:hover { filter: brightness(1.1); }
         .food-wrap { position: relative; }
+        
         .autocomplete {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: #fff;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            z-index: 1050;
-            max-height: 200px;
-            overflow-y: auto;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: absolute; top: 100%; left: 0; right: 0; background: #fff;
+            border: 1px solid #ddd; border-radius: 8px; z-index: 1050; max-height: 200px;
+            overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-        .ac-item {
-            padding: 8px 12px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            border-bottom: 1px solid #f0f0f0;
-        }
+        .ac-item { padding: 8px 12px; font-size: 0.85rem; cursor: pointer; border-bottom: 1px solid #f0f0f0; text-align: left; }
         .ac-item:hover { background: #fff5f0; }
+        .summary-card { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); }
+        .btn-autofill { background: var(--bg-light); border: 1px solid #ddd; border-radius: 4px; font-size: 0.75rem; padding: 2px 6px; cursor: pointer; }
+        .btn-autofill:hover { background: #e0e0e0; }
+        
+        .opt-label-circle { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; color: white; font-weight: bold; font-size: 0.7rem; }
+        .section-badge { color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        
+        .cat-header { cursor: pointer; transition: background 0.2s; }
+        .cat-header:hover { background: #e9ecef !important; }
 
-        .summary-card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.05);
+        /* CABECERA PARA EL PDF (Oculta en pantalla) */
+        .print-header-layout { display: none; }
+        
+        /* ESTILOS DE IMPRESIÓN PROFESIONALES */
+        @media print {
+            @page { margin: 1cm; }
+            body { background: white !important; font-size: 11px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            
+            /* Ocultar UI de la app */
+            .btn, .autocomplete, #addFoodForm, .header-custom, .print-hide, .card-setup { display: none !important; }
+            
+            /* Mostrar cabecera PDF */
+            .print-header-layout { display: block !important; margin-bottom: 2rem; }
+            
+            /* Hacer que inputs parezcan texto estático */
+            input, select { border: none !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; color: #000 !important; font-weight: bold; -webkit-appearance: none; font-size: 11px !important; }
+            ::placeholder { color: transparent !important; } 
+            
+            /* Ajustes para evitar cortes de página en medio de una comida */
+            .meal-block { box-shadow: none; border: 2px solid #e0e0e0 !important; break-inside: avoid; margin-bottom: 1.5rem !important; }
+            .meal-header { break-after: avoid; padding: 0.5rem 1rem !important;}
+            
+            .table-sm td, .table-sm th { padding: 0.15rem !important; }
+            th:last-child, td:last-child { display: none !important; } /* Ocultar columna Tools */
+            
+            /* Forzar colores */
+            .meal-header, .opt-label-circle, .section-badge { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
     </style>
 </head>
@@ -91,26 +81,50 @@
 
 <div class="container py-4">
     
-    <div class="header-custom d-flex justify-content-between align-items-center">
+    <div class="header-custom d-flex justify-content-between align-items-center print-hide">
         <div>
             <h1 class="h4 mb-0 fw-bold">Alejandro Serrano Coaching</h1>
             <p class="small mb-0 opacity-75">Meal Plan Builder — Internal Tool</p>
         </div>
         <div class="text-end">
-            <span class="badge bg-white text-dark rounded-pill px-3 py-2 fw-bold shadow-sm">v2.0 PRO</span>
+            <button class="btn btn-light fw-bold px-3 py-2 shadow-sm me-2 text-danger" onclick="exportPDF()">
+                🖨️ Export to PDF
+            </button>
+            <span class="badge bg-white text-dark rounded-pill px-3 py-2 fw-bold shadow-sm print-hide">v8.0 PRO</span>
         </div>
     </div>
 
-    <div class="mb-4 text-end">
+    <div class="print-header-layout">
+        <h2 class="fw-bold mb-0" style="color: var(--brand-orange)">Alejandro Serrano Coaching</h2>
+        <h4 class="text-muted border-bottom pb-2 mb-3">Official Client Meal Plan</h4>
+        <div class="row">
+            <div class="col-6">
+                <p class="mb-1"><strong>Client Name:</strong> <span id="pdfName">---</span></p>
+                <p class="mb-1"><strong>Current Goal:</strong> <span id="pdfGoal">---</span></p>
+                <p class="mb-1"><strong>Activity Level:</strong> <span id="pdfActivity">---</span></p>
+                <p class="mb-1"><strong>Stats:</strong> <span id="pdfStats">---</span></p>
+            </div>
+            <div class="col-6 text-end">
+                <div class="p-3 bg-light rounded border d-inline-block text-start">
+                    <p class="mb-1" style="color: var(--brand-orange)"><strong>Target Calories:</strong> <span id="pdfKcal">0</span> kcal</p>
+                    <p class="mb-1" style="color: var(--brand-blue)"><strong>Protein:</strong> <span id="pdfProt">0</span>g</p>
+                    <p class="mb-1" style="color: var(--brand-green)"><strong>Carbs:</strong> <span id="pdfCarbs">0</span>g</p>
+                    <p class="mb-0" style="color: var(--brand-purple)"><strong>Fats:</strong> <span id="pdfFat">0</span>g</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4 text-end print-hide">
         <button class="btn btn-dark fw-bold px-4 shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addFoodForm">
             + Add New Food to Database
         </button>
     </div>
 
-    <div class="collapse mb-4" id="addFoodForm">
+    <div class="collapse mb-4 print-hide" id="addFoodForm">
         <div class="card card-body border-0 shadow-sm border-start border-4 border-dark">
             <h5 class="card-title mb-3 fw-bold">Database Management: Register Food</h5>
-            <div class="row g-2">
+            <div class="row g-2 align-items-end">
                 <div class="col-md-2">
                     <label class="form-label small text-muted fw-bold">Supermarket</label>
                     <select id="newSupermarket" class="form-select shadow-sm">
@@ -122,21 +136,31 @@
                 <div class="col-md-2">
                     <label class="form-label small text-muted fw-bold">Category</label>
                     <select id="newCategory" class="form-select shadow-sm">
-                        <option value="PROTEÍNAS">Proteins</option>
-                        <option value="CARBOS">Carbs</option>
-                        <option value="GRASAS">Fats</option>
-                        <option value="LÁCTEOS">Dairy</option>
-                        <option value="FRUTAS">Fruits</option>
-                        <option value="PLATOS PREPARADOS">Ready Meals</option>
+                        <option value="PROTEINS">Proteins</option>
+                        <option value="CARBS">Carbs</option>
+                        <option value="FATS">Fats</option>
+                        <option value="FRUITS">Fruits</option>
+                        <option value="DAIRY">Dairy</option>
+                        <option value="SAUCES">Sauces</option>
+                        <option value="READY MEALS">Ready Meals</option>
+                        <option value="DESSERTS">Desserts</option>
+                        <option value="SNACKS">Snacks</option>
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label small text-muted fw-bold">Food Name</label>
-                    <input id="newName" class="form-control shadow-sm" placeholder="e.g. GRILLED CHICKEN BREAST">
+                    <input id="newName" class="form-control shadow-sm" placeholder="e.g. GRILLED CHICKEN">
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label small text-muted fw-bold">Unit</label>
+                    <select id="newUnit" class="form-select shadow-sm">
+                        <option value="g">g (100g)</option>
+                        <option value="unit">Unit (1x)</option>
+                    </select>
                 </div>
                 <div class="col-md-1">
                     <label class="form-label small text-muted fw-bold">Kcal</label>
-                    <input id="newKcal" type="number" class="form-control shadow-sm" placeholder="0">
+                    <input id="newKcal" type="number" step="0.1" class="form-control shadow-sm" placeholder="0">
                 </div>
                 <div class="col-md-1">
                     <label class="form-label small text-muted fw-bold">Prot</label>
@@ -150,72 +174,128 @@
                     <label class="form-label small text-muted fw-bold">Fat</label>
                     <input id="newFat" type="number" step="0.1" class="form-control shadow-sm" placeholder="0">
                 </div>
+                
+                <div class="col-12 mt-3 p-3 bg-light rounded border">
+                    <label class="form-label small text-muted fw-bold mb-2">Suitable for Meals (Check all that apply)</label>
+                    <div class="d-flex flex-wrap gap-4">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="chkBreakfast" value="x"><label class="form-check-label small fw-bold" for="chkBreakfast">Breakfast</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="chkLunch" value="x"><label class="form-check-label small fw-bold" for="chkLunch">Lunch</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="chkSnack" value="x"><label class="form-check-label small fw-bold" for="chkSnack">Snack</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="chkDinner" value="x"><label class="form-check-label small fw-bold" for="chkDinner">Dinner</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="chkPreWorkout" value="x"><label class="form-check-label small fw-bold" for="chkPreWorkout">Pre-Workout</label></div>
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="chkDessert" value="x"><label class="form-check-label small fw-bold" for="chkDessert">Dessert</label></div>
+                    </div>
+                </div>
+
                 <div class="col-12 mt-3 text-end">
-                    <button class="btn btn-primary px-5 fw-bold shadow" style="background-color: var(--brand-orange); border:none;" onclick="addNewFood()">
-                        Save to Database
-                    </button>
+                    <button class="btn btn-primary px-5 fw-bold shadow" style="background-color: var(--brand-orange); border:none;" onclick="addNewFood()">Save to Database</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card card-setup border-0 shadow-sm mb-4 print-hide">
         <div class="card-body">
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Client Name</label>
-                    <input id="cName" class="form-control shadow-sm" placeholder="Full name">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Current Goal</label>
-                    <select id="cGoal" class="form-select shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0">1. Client Details & Macro Setup</h5>
+                <div class="d-flex gap-2">
+                    <input id="cName" class="form-control form-control-sm shadow-sm" placeholder="Client Name">
+                    <select id="cGoal" class="form-select form-select-sm shadow-sm">
                         <option value="Fat Loss">Fat Loss</option>
                         <option value="Maintenance">Maintenance</option>
                         <option value="Muscle Gain">Muscle Gain</option>
-                        <option value="Weight Gain">Weight Gain</option>
                     </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Store</label>
-                    <select id="supermarket" class="form-select shadow-sm" onchange="renderMeals()">
+                    <select id="supermarket" class="form-select form-select-sm shadow-sm fw-bold" onchange="renderMeals()">
                         <option value="WOOLWORTHS">Woolworths</option>
                         <option value="COLES">Coles</option>
                         <option value="ALDI">Aldi</option>
                     </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Daily Meals</label>
-                    <select class="form-select shadow-sm" id="numMeals" onchange="setMeals(this.value)">
-                        <option value="3">3 meals</option>
-                        <option value="4" selected>4 meals</option>
-                        <option value="5">5 meals</option>
+                    <select class="form-select form-select-sm shadow-sm fw-bold" id="numMeals" onchange="setMeals(this.value)">
+                        <option value="3">3 meals (+ Extras)</option>
+                        <option value="4" selected>4 meals (+ Extras)</option>
+                        <option value="5">5 meals (+ Extras)</option>
                     </select>
                 </div>
             </div>
 
-            <div class="row g-2">
-                <div class="col-md-3">
-                    <div class="target-item" style="border-left-color: var(--brand-orange);">
-                        <label class="small fw-bold d-block mb-1" style="color: var(--brand-orange);">Target Kcal</label>
-                        <input id="tKcal" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none" placeholder="2000" oninput="updateSummary()">
-                    </div>
+            <div class="row g-2 mb-3">
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Gender</label>
+                    <select id="calcGender" class="form-select form-select-sm shadow-sm" onchange="suggestKcal()">
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Age</label>
+                    <input type="number" id="calcAge" class="form-control form-control-sm shadow-sm" placeholder="e.g. 30" oninput="suggestKcal()">
+                </div>
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Weight (kg)</label>
+                    <input type="number" id="calcWeight" class="form-control form-control-sm shadow-sm" placeholder="e.g. 80" oninput="suggestKcal()">
+                </div>
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Height (cm)</label>
+                    <input type="number" id="calcHeight" class="form-control form-control-sm shadow-sm" placeholder="e.g. 180" oninput="suggestKcal()">
+                </div>
+                <div class="col-md-4">
+                    <label class="small text-muted fw-bold">Activity Level</label>
+                    <select id="calcActivity" class="form-select form-select-sm shadow-sm" onchange="suggestKcal()">
+                        <option value="1.2">Sedentary</option>
+                        <option value="1.375">Lightly Active</option>
+                        <option value="1.55" selected>Moderately Active</option>
+                        <option value="1.725">Very Active</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-2 align-items-end p-3 rounded" style="background-color: #f8f9fa; border: 1px dashed #ccc;">
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Est. TDEE (Guide)</label>
+                    <input type="text" id="calcTDEE" class="form-control form-control-sm border-0 bg-transparent fw-bold text-secondary fs-6 p-0" readonly value="--- kcal">
                 </div>
                 <div class="col-md-3">
+                    <label class="small fw-bold" style="color: var(--brand-orange);">Coach Target Kcal</label>
+                    <input type="number" id="calcTargetKcal" class="form-control form-control-sm shadow-sm border-2" style="border-color: var(--brand-orange);" placeholder="Leaves empty for auto">
+                </div>
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Prot Mult. (g/kg)</label>
+                    <input type="number" step="0.1" id="calcProtMult" class="form-control form-control-sm shadow-sm" value="2.0">
+                </div>
+                <div class="col-md-2">
+                    <label class="small text-muted fw-bold">Fat Mult. (g/kg)</label>
+                    <input type="number" step="0.1" id="calcFatMult" class="form-control form-control-sm shadow-sm" value="1.0">
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-dark btn-sm w-100 fw-bold shadow-sm py-2" onclick="applyMacros()">
+                        Calculate & Auto-Distribute ➔
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-2 mt-2">
+                <div class="col-md-3 col-6">
+                    <div class="target-item" style="border-left-color: var(--brand-orange);">
+                        <label class="small fw-bold d-block mb-1" style="color: var(--brand-orange);">Total Target Kcal</label>
+                        <input id="tKcal" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none bg-white" readonly placeholder="0">
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
                     <div class="target-item" style="border-left-color: var(--brand-blue);">
                         <label class="small fw-bold d-block mb-1" style="color: var(--brand-blue);">Protein (g)</label>
-                        <input id="tProt" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none" placeholder="150" oninput="updateSummary()">
+                        <input id="tProt" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none bg-white" readonly placeholder="0">
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-3 col-6">
                     <div class="target-item" style="border-left-color: var(--brand-green);">
                         <label class="small fw-bold d-block mb-1" style="color: var(--brand-green);">Carbs (g)</label>
-                        <input id="tCarbs" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none" placeholder="200" oninput="updateSummary()">
+                        <input id="tCarbs" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none bg-white" readonly placeholder="0">
                     </div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-3 col-6">
                     <div class="target-item" style="border-left-color: var(--brand-purple);">
                         <label class="small fw-bold d-block mb-1" style="color: var(--brand-purple);">Fats (g)</label>
-                        <input id="tFat" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none" placeholder="65" oninput="updateSummary()">
+                        <input id="tFat" type="number" class="form-control form-control-lg border-0 p-0 fw-bold shadow-none bg-white" readonly placeholder="0">
                     </div>
                 </div>
             </div>
@@ -229,279 +309,463 @@
         </div>
     </div>
     
-    <div id="daily-summary" class="mb-5"></div>
+    <div id="daily-summary" class="mb-5 print-hide"></div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-
 // --- 1. CONFIGURACIÓN DE SUPABASE ---
 const supabaseUrl = 'https://hjovripbyaqdyarmmjsf.supabase.co';
 const supabaseKey = 'sb_publishable_7WHUfGyx1ReR5FQmQi4CDg_Y3ID6wqx';
 const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
-// --- 2. VARIABLES GLOBALES Y CONSTANTES ---
+
+// --- 2. VARIABLES Y CATEGORÍAS ---
 let FOOD_DB = [];
 let numMeals = 4;
 let mealData = [];
+let expandedMeals = {}; // Controla acordeón de Comidas
+let expandedCats = {};  // Controla acordeón de Categorías
 
-const MEAL_NAMES = ['Breakfast', 'Lunch', 'Snack', 'Dinner', 'Meal 5'];
-const MEAL_TIMES = ['~8:00 AM', '~1:00 PM', '~4:30 PM', '~8:00 PM', 'TBD'];
-const MEAL_COLORS = ['#1A5276', '#1E6B3A', '#B7950B', '#A93226', '#6C3483'];
-const MEAL_LIGHTS = ['#EAF4FB', '#EAF7ED', '#FEFCE8', '#FDF2F1', '#F5EEF8'];
-const SECTION_CATS = { carbs: 'CARBOS', protein: 'PROTEÍNAS', fat: 'GRASAS' };
-const SECTION_COLORS = { carbs: '#1E6B3A', protein: '#1A5276', fat: '#6C3483' };
-const SECTION_LABELS = { carbs: 'Carbs options', protein: 'Protein options', fat: 'Fat options' };
+// Nota: VEGETABLES ha sido eliminado de aquí, se usará un campo de texto libre
+const SECTION_CATS = { 
+    protein: 'PROTEINS', carbs: 'CARBS', fat: 'FATS', 
+    fruits: 'FRUITS', dairy: 'DAIRY', 
+    sauces: 'SAUCES', ready_meals: 'READY MEALS' 
+};
 
-// --- 3. FUNCIONES DE BASE DE DATOS ---
+const EXTRA_CATS = { desserts: 'DESSERTS', snacks: 'SNACKS' };
+const ALL_CATS = { ...SECTION_CATS, ...EXTRA_CATS };
 
-// Descargar datos al cargar la página
+const SECTION_COLORS = { 
+    protein: '#1A5276', carbs: '#1E6B3A', fat: '#6C3483', 
+    fruits: '#D35400', dairy: '#2980B9', 
+    sauces: '#E67E22', ready_meals: '#C0392B', desserts: '#8E44AD', snacks: '#F39C12'
+};
+
+const SECTION_LABELS = { 
+    protein: 'Protein options', carbs: 'Carbs options', fat: 'Fat options', 
+    fruits: 'Fruits & Berries', dairy: 'Dairy options', 
+    sauces: 'Sauces & Condiments', ready_meals: 'Ready Meals / Quick Prep',
+    desserts: 'Desserts & Sweets', snacks: 'Snacks options'
+};
+
+const MEAL_COLORS = ['#1A5276', '#1E6B3A', '#B7950B', '#A93226', '#6C3483', '#2C3E50', '#8E44AD'];
+const MEAL_LIGHTS = ['#EAF4FB', '#EAF7ED', '#FEFCE8', '#FDF2F1', '#F5EEF8', '#EBEDEF', '#F4ECF7'];
+
+function getMealConfig(n) {
+    let config = { names: [], cols: [], dist: [] };
+    if (n === 3) {
+        config.names = ['Breakfast', 'Lunch', 'Dinner'];
+        config.cols = ['breakfast', 'lunch', 'dinner'];
+        config.dist = [0.30, 0.40, 0.30]; 
+    } else if (n === 4) {
+        config.names = ['Breakfast', 'Lunch', 'Snack', 'Dinner'];
+        config.cols = ['breakfast', 'lunch', 'snack', 'dinner'];
+        config.dist = [0.25, 0.35, 0.15, 0.25];
+    } else {
+        config.names = ['Breakfast', 'Lunch', 'Snack 1', 'Snack 2', 'Dinner'];
+        config.cols = ['breakfast', 'lunch', 'snack', 'snack', 'dinner'];
+        config.dist = [0.20, 0.30, 0.15, 0.10, 0.25];
+    }
+    
+    config.names.push('💪 PRE-WORKOUT (Extra Table)', '🍮 DESSERTS & EXTRAS (Extra Table)');
+    config.cols.push('pre_workout', 'dessert');
+    config.dist.push(0, 0); 
+    
+    return config;
+}
+
+// --- 3. BASE DE DATOS ---
 async function loadFoodData() {
     try {
         const { data, error } = await supabaseClient.from('foods').select('*');
         if (error) throw error;
-        
         FOOD_DB = data;
-        console.log("Database synced. Foods loaded:", FOOD_DB.length);
-        
         initMealData();
-        renderMeals(); // Pintamos la interfaz una vez tenemos los datos
+        renderMeals();
     } catch (error) {
-        console.error("Error fetching Supabase:", error.message);
-        document.getElementById('meals-container').innerHTML = `<div class="alert alert-danger">Error connecting to database. Please check console.</div>`;
+        document.getElementById('meals-container').innerHTML = `<div class="alert alert-danger">Error connecting database.</div>`;
     }
 }
 
-// Añadir nuevo alimento desde el formulario
-// Añadir nuevo alimento desde el formulario
 async function addNewFood() {
+    const unitEl = document.getElementById('newUnit');
     const foodData = {
         supermarket: document.getElementById('newSupermarket').value,
         category: document.getElementById('newCategory').value,
         name: document.getElementById('newName').value.toUpperCase().trim(),
+        unit: unitEl ? unitEl.value : 'g',
         kcal: parseFloat(document.getElementById('newKcal').value) || 0,
         protein: parseFloat(document.getElementById('newProt').value) || 0,
         carbs: parseFloat(document.getElementById('newCarbs').value) || 0,
-        fat: parseFloat(document.getElementById('newFat').value) || 0
+        fat: parseFloat(document.getElementById('newFat').value) || 0,
+        breakfast: document.getElementById('chkBreakfast').checked ? 'x' : null,
+        lunch: document.getElementById('chkLunch').checked ? 'x' : null,
+        snack: document.getElementById('chkSnack').checked ? 'x' : null,
+        dinner: document.getElementById('chkDinner').checked ? 'x' : null,
+        pre_workout: document.getElementById('chkPreWorkout').checked ? 'x' : null,
+        dessert: document.getElementById('chkDessert').checked ? 'x' : null
     };
 
-    if (!foodData.name) {
-        alert("Please enter a food name!");
-        return;
-    }
+    if (!foodData.name) return alert("Please enter a food name!");
 
     try {
-        // ¡AQUÍ ESTABA EL ERROR! 
-        // Cambiamos supabase.from por supabaseClient.from
         const { data, error } = await supabaseClient.from('foods').insert([foodData]).select();
-        
         if (error) throw error;
-
-        FOOD_DB.push(data[0]); // Añadir al array local para no tener que recargar
-        alert("Food successfully added to Database!");
+        FOOD_DB.push(data[0]);
+        alert("Food successfully added!");
         
-        // Limpiar el formulario
-        document.getElementById('newName').value = '';
-        document.getElementById('newKcal').value = '';
-        document.getElementById('newProt').value = '';
-        document.getElementById('newCarbs').value = '';
-        document.getElementById('newFat').value = '';
-
-        // Opcional: Contraer el panel automáticamente
-        const bsCollapse = new bootstrap.Collapse(document.getElementById('addFoodForm'), { toggle: false });
-        bsCollapse.hide();
-
+        ['newName','newKcal','newProt','newCarbs','newFat'].forEach(id => document.getElementById(id).value = '');
+        ['chkBreakfast','chkLunch','chkSnack','chkDinner','chkPreWorkout','chkDessert'].forEach(id => document.getElementById(id).checked = false);
+        new bootstrap.Collapse(document.getElementById('addFoodForm'), { toggle: false }).hide();
     } catch (error) {
-        console.error("Error saving food:", error);
-        alert("Error saving to database. Check console.");
+        alert("Error saving food.");
     }
 }
 
-// --- 4. LÓGICA DE LA APLICACIÓN ---
+// --- 4. CALCULADORA MATEMÁTICA ---
+function suggestKcal() {
+    const gender = document.getElementById('calcGender').value;
+    const age = parseFloat(document.getElementById('calcAge').value);
+    const weight = parseFloat(document.getElementById('calcWeight').value);
+    const height = parseFloat(document.getElementById('calcHeight').value);
+    const activity = parseFloat(document.getElementById('calcActivity').value);
 
+    if (age && weight && height) {
+        let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+        bmr += (gender === 'M') ? 5 : -161;
+        const tdee = Math.round(bmr * activity);
+        document.getElementById('calcTDEE').value = tdee + " kcal";
+    } else {
+        document.getElementById('calcTDEE').value = "--- kcal";
+    }
+}
+
+function applyMacros() {
+    const weight = parseFloat(document.getElementById('calcWeight').value);
+    let targetKcal = parseFloat(document.getElementById('calcTargetKcal').value);
+
+    if (!weight) return alert("Please enter Client Weight (kg) to calculate macros.");
+    
+    if (!targetKcal) {
+        const tdeeStr = document.getElementById('calcTDEE').value;
+        targetKcal = parseInt(tdeeStr);
+        if (!targetKcal) return alert("Please enter Coach Target Kcal or fill the physical details for auto-TDEE.");
+        document.getElementById('calcTargetKcal').value = targetKcal;
+    }
+
+    const protMult = parseFloat(document.getElementById('calcProtMult').value);
+    const fatMult = parseFloat(document.getElementById('calcFatMult').value);
+
+    const tProt = Math.round(weight * protMult);
+    const tFat = Math.round(weight * fatMult);
+    
+    let remainingKcal = targetKcal - (tProt * 4) - (tFat * 9);
+    
+    if (remainingKcal < 0) {
+        alert("⚠️ WARNING: Protein and Fat calories exceed the Total Target Kcal! Carbs will be set to 0.");
+        remainingKcal = 0;
+    }
+    
+    const tCarbs = Math.round(remainingKcal / 4);
+
+    document.getElementById('tKcal').value = targetKcal;
+    document.getElementById('tProt').value = tProt;
+    document.getElementById('tFat').value = tFat;
+    document.getElementById('tCarbs').value = tCarbs;
+
+    const mConfig = getMealConfig(numMeals);
+    for(let i=0; i < mConfig.names.length; i++) {
+        mealData[i].kcalTarget = Math.round(targetKcal * mConfig.dist[i]);
+        mealData[i].protTarget = Math.round(tProt * mConfig.dist[i]);
+        mealData[i].carbsTarget = Math.round(tCarbs * mConfig.dist[i]);
+        mealData[i].fatTarget = Math.round(tFat * mConfig.dist[i]);
+        expandedMeals[i] = true; // Abrir todo al calcular
+    }
+    
+    renderMeals();
+}
+
+function updateMealKcal(mi, value) {
+    const newKcal = parseFloat(value) || 0;
+    mealData[mi].kcalTarget = newKcal;
+    
+    const globalKcal = parseFloat(document.getElementById('tKcal').value);
+    const globalProt = parseFloat(document.getElementById('tProt').value);
+    const globalCarbs = parseFloat(document.getElementById('tCarbs').value);
+    const globalFat = parseFloat(document.getElementById('tFat').value);
+    
+    if (globalKcal && globalProt && globalCarbs && globalFat) {
+        const ratio = newKcal / globalKcal;
+        mealData[mi].protTarget = Math.round(globalProt * ratio);
+        mealData[mi].carbsTarget = Math.round(globalCarbs * ratio);
+        mealData[mi].fatTarget = Math.round(globalFat * ratio);
+    }
+    renderMeals();
+}
+
+// --- 5. LÓGICA DE DATOS ---
 function getSupermarket() { return document.getElementById('supermarket').value; }
 function getDB() { return FOOD_DB.filter(f => f.supermarket === getSupermarket()); }
-function findFood(name) { 
-    if (!name) return null; 
-    return getDB().find(f => f.name.trim() === name.trim()) || null; 
-}
+function findFood(name) { return name ? (getDB().find(f => f.name.trim() === name.trim()) || null) : null; }
 
 function calcMacros(food, qty) {
     if (!food || !qty) return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
     const q = parseFloat(qty) || 0;
+    const multiplier = (food.unit && food.unit.toLowerCase().trim() === 'unit') ? q : (q / 100);
     return {
-        kcal: Math.round((food.kcal / 100) * q * 10) / 10,
-        protein: Math.round((food.protein / 100) * q * 10) / 10,
-        fat: Math.round((food.fat / 100) * q * 10) / 10,
-        carbs: Math.round((food.carbs / 100) * q * 10) / 10
+        kcal: Math.round((food.kcal * multiplier) * 10) / 10,
+        protein: Math.round((food.protein * multiplier) * 10) / 10,
+        fat: Math.round((food.fat * multiplier) * 10) / 10,
+        carbs: Math.round((food.carbs * multiplier) * 10) / 10
     };
 }
 
 function initMealData() {
-    mealData = Array.from({ length: 5 }, () => ({
-        kcalTarget: '',
-        carbs: Array(5).fill(null).map(() => ({ food: '', qty: '' })),
-        protein: Array(5).fill(null).map(() => ({ food: '', qty: '' })),
-        fat: Array(5).fill(null).map(() => ({ food: '', qty: '' })),
-    }));
+    mealData = Array.from({ length: 7 }, () => {
+        let md = { kcalTarget: '', protTarget: '', carbsTarget: '', fatTarget: '', vegText: '' }; // vegText añadido para verduras
+        Object.keys(ALL_CATS).forEach(k => { md[k] = Array(3).fill(null).map(() => ({ food: '', qty: '' })); });
+        return md;
+    });
+    
+    for(let i=0; i<7; i++) {
+        expandedMeals[i] = true;
+        expandedCats[i] = {};
+        // Por defecto, solo abrir Proteins, Carbs y Fats
+        Object.keys(ALL_CATS).forEach(k => {
+            expandedCats[i][k] = ['protein', 'carbs', 'fat'].includes(k);
+        });
+    }
 }
 
 function setMeals(n) { 
-    numMeals = parseInt(n); 
-    renderMeals(); 
+    if(confirm("Changing the number of meals will reset the current food selections. Continue?")) {
+        numMeals = parseInt(n); 
+        initMealData();
+        const targetKcal = parseFloat(document.getElementById('tKcal').value);
+        if(targetKcal) applyMacros(); else renderMeals();
+    } else {
+        document.getElementById('numMeals').value = numMeals;
+    }
+}
+
+function toggleMeal(mi) { expandedMeals[mi] = !expandedMeals[mi]; renderMeals(); }
+function toggleCat(mi, cat) { expandedCats[mi][cat] = !expandedCats[mi][cat]; renderMeals(); }
+
+function isFoodAllowed(f, dbCol, cat) {
+    let isAllowed = f[dbCol] && f[dbCol].toString().trim().toLowerCase() === 'x';
+    if (['SAUCES', 'FRUITS', 'DESSERTS', 'SNACKS'].includes(cat)) isAllowed = true;
+    if (dbCol === 'pre_workout' || dbCol === 'dessert') isAllowed = true; 
+    return isAllowed;
+}
+
+function handleFoodInput(input) {
+    const mi = parseInt(input.dataset.mi), section = input.dataset.section, oi = parseInt(input.dataset.oi);
+    const val = input.value.trim().toUpperCase();
+    const acEl = document.getElementById(`ac-${mi}-${section}-${oi}`);
+    
+    mealData[mi][section][oi].food = input.value;
+    if (val.length < 2) { acEl.style.display = 'none'; return; }
+    
+    const cat = ALL_CATS[section];
+    const dbCol = getMealConfig(numMeals).cols[mi];
+    
+    const matches = getDB().filter(f => {
+        const isCat = f.category && f.category.trim().toUpperCase() === cat;
+        const isName = f.name && f.name.trim().toUpperCase().includes(val);
+        return isCat && isName && isFoodAllowed(f, dbCol, cat);
+    }).slice(0, 8);
+    
+    if (!matches.length) { acEl.style.display = 'none'; return; }
+    acEl.innerHTML = matches.map(f => `<div class="ac-item" onmousedown="selectFood('${f.name.replace(/'/g, "\\'")}',${mi},'${section}',${oi})">${f.name}</div>`).join('');
+    acEl.style.display = 'block';
 }
 
 function suggestEquivalents(foodName, qty, section, mi, oi) {
     const sourceFood = findFood(foodName);
     if (!sourceFood || !qty) return;
+    
     const q = parseFloat(qty);
-    const targetKcal = (sourceFood.kcal / 100) * q;
-    const cat = SECTION_CATS[section];
+    const multiplier = (sourceFood.unit && sourceFood.unit.toLowerCase() === 'unit') ? q : (q / 100);
+    const targetKcal = sourceFood.kcal * multiplier;
     
-    const candidates = getDB().filter(f => f.category === cat && f.name !== foodName && f.kcal > 0);
+    const cat = ALL_CATS[section];
+    const dbCol = getMealConfig(numMeals).cols[mi];
+    
+    const candidates = getDB().filter(f => {
+        const isCat = f.category && f.category.trim().toUpperCase() === cat;
+        return isCat && f.name !== foodName && f.kcal > 0 && isFoodAllowed(f, dbCol, cat);
+    });
+    
     const ranked = candidates.map(f => {
-        const sq = Math.round(targetKcal / f.kcal * 100);
-        return { food: f, qty: sq, diff: Math.abs((f.kcal / 100) * sq - targetKcal) };
-    }).sort((a, b) => a.diff - b.diff).slice(0, 4);
-    
-    const usedNames = mealData[mi][section].filter((_, i) => i !== oi).map(o => o.food).filter(Boolean);
-    const filtered = ranked.filter(r => !usedNames.includes(r.food.name));
+        const fIsUnit = f.unit && f.unit.toLowerCase() === 'unit';
+        let sq = fIsUnit ? Math.round(targetKcal / f.kcal) : Math.round((targetKcal / f.kcal) * 100);
+        if (sq === 0 && fIsUnit) sq = 1;
+        const fMultiplier = fIsUnit ? sq : (sq / 100);
+        return { food: f, qty: sq, diff: Math.abs((f.kcal * fMultiplier) - targetKcal) };
+    }).sort((a, b) => a.diff - b.diff).slice(0, 3);
     
     let filled = 0;
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
         if (i === oi) continue;
-        if (filled < filtered.length) {
-            const sug = filtered[filled];
-            mealData[mi][section][i] = { food: sug.food.name, qty: sug.qty };
+        if (filled < ranked.length) {
+            mealData[mi][section][i] = { food: ranked[filled].food.name, qty: ranked[filled].qty };
             filled++;
         }
     }
     renderMeals();
 }
 
-function handleFoodInput(input) {
-    const mi = parseInt(input.dataset.mi);
-    const section = input.dataset.section;
-    const oi = parseInt(input.dataset.oi);
-    const val = input.value.trim().toUpperCase();
-    const acEl = document.getElementById(`ac-${mi}-${section}-${oi}`);
-    
-    mealData[mi][section][oi].food = input.value;
-    
-    if (val.length < 2) { acEl.style.display = 'none'; return; }
-    
-    const cat = SECTION_CATS[section];
-    const matches = getDB().filter(f => f.category === cat && f.name.toUpperCase().includes(val)).slice(0, 8);
-    
-    if (!matches.length) { acEl.style.display = 'none'; return; }
-    
-    acEl.innerHTML = matches.map(f => `<div class="ac-item" onmousedown="selectFood('${f.name.replace(/'/g, "\\'")}',${mi},'${section}',${oi})">${f.name}</div>`).join('');
-    acEl.style.display = 'block';
-}
+function selectFood(name, mi, section, oi) { mealData[mi][section][oi].food = name; renderMeals(); }
+function hideAC(input) { setTimeout(() => { const ac = document.getElementById(`ac-${input.dataset.mi}-${input.dataset.section}-${input.dataset.oi}`); if (ac) ac.style.display = 'none'; }, 200); }
 
-function selectFood(name, mi, section, oi) {
-    mealData[mi][section][oi].food = name;
-    renderMeals();
-}
-
-function hideAC(input) {
-    setTimeout(() => {
-        const ac = document.getElementById(`ac-${input.dataset.mi}-${input.dataset.section}-${input.dataset.oi}`);
-        if (ac) ac.style.display = 'none';
-    }, 200);
-}
-
-// --- 5. RENDERIZADO VISUAL ---
-
+// --- 6. RENDERIZADO VISUAL ---
 function renderMeals() {
     const container = document.getElementById('meals-container');
+    const mConfig = getMealConfig(numMeals);
+    const totalMealsToRender = mConfig.names.length;
     let html = '';
     
-    for (let mi = 0; mi < numMeals; mi++) {
-        const mc = MEAL_COLORS[mi];
-        const ml = MEAL_LIGHTS[mi];
-        const md = mealData[mi];
+    for (let mi = 0; mi < totalMealsToRender; mi++) {
+        const mc = MEAL_COLORS[mi], ml = MEAL_LIGHTS[mi], md = mealData[mi];
+        const isExtraTable = (mi >= numMeals);
+        const isExpandedMeal = expandedMeals[mi];
         
-        html += `<div class="meal-block">
-            <div class="meal-header" style="background:${mc}">
-                <h5 class="mb-0 fw-bold">${MEAL_NAMES[mi]} &middot; <span class="fw-normal fs-6">${MEAL_TIMES[mi]}</span></h5>
-                <div class="d-flex align-items-center gap-2">
-                    <label class="small text-white-50 fw-bold text-uppercase mb-0">Target Kcal</label>
-                    <input type="number" class="form-control form-control-sm text-center border-0 fw-bold" style="width:70px; background:rgba(255,255,255,0.2); color:white;" placeholder="500" value="${md.kcalTarget}" onchange="mealData[${mi}].kcalTarget=this.value;updateSummary()">
-                </div>
-            </div>`;
+        let catsToRender = SECTION_CATS;
+        if (mConfig.cols[mi] === 'dessert') catsToRender = { desserts: 'DESSERTS', snacks: 'SNACKS', ...SECTION_CATS };
+        if (mConfig.cols[mi] === 'pre_workout') catsToRender = { snacks: 'SNACKS', ...SECTION_CATS };
+        
+        html += `<div class="meal-block ${isExtraTable ? 'border border-dark border-2 mt-5' : ''}" id="meal-block-${mi}">
             
-        ['carbs', 'protein', 'fat'].forEach(section => {
-            const sc = SECTION_COLORS[section];
-            html += `<div class="bg-light p-2 border-bottom border-top">
-                <span class="section-badge shadow-sm" style="background:${sc}">${SECTION_LABELS[section]}</span>
+            <div class="meal-header" style="background:${mc}" onclick="toggleMeal(${mi})">
+                <h5 class="mb-0 fw-bold">
+                    <span class="print-hide" style="font-size:0.8em; margin-right:8px; opacity:0.8;">${isExpandedMeal ? '▼' : '▶'}</span>
+                    ${mConfig.names[mi]}
+                </h5>
+                ${!isExtraTable ? `
+                <div class="d-flex align-items-center gap-2" onclick="event.stopPropagation()">
+                    <label class="small text-white-50 fw-bold text-uppercase mb-0 print-hide">Meal Kcal Target</label>
+                    <input type="number" class="form-control form-control-sm text-center border-0 fw-bold" style="width:70px; background:rgba(255,255,255,0.2); color:white;" value="${md.kcalTarget}" onchange="updateMealKcal(${mi}, this.value)">
+                </div>` : ''}
             </div>
             
-            <div class="table-responsive">
-                <table class="table table-borderless table-sm mb-0 align-middle">
-                    <thead style="background: #fafafa; border-bottom: 1px solid #eee;">
-                        <tr class="text-center table-custom">
-                            <th style="width: 5%">Opt</th>
-                            <th style="width: 35%" class="text-start">Food Selection</th>
-                            <th style="width: 10%">Qty (g)</th>
-                            <th style="width: 10%; color:var(--brand-orange)">Kcal</th>
-                            <th style="width: 10%; color:var(--brand-blue)">Prot</th>
-                            <th style="width: 10%; color:var(--brand-green)">Carbs</th>
-                            <th style="width: 10%; color:var(--brand-purple)">Fat</th>
-                            <th style="width: 10%">Tools</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+            <div style="display: ${isExpandedMeal ? 'block' : 'none'};" class="meal-body-wrap">`;
+            
+        let mealSumKcal = 0, mealSumProt = 0, mealSumCarbs = 0, mealSumFat = 0;
+
+        Object.keys(catsToRender).forEach(section => {
+            const sc = SECTION_COLORS[section];
+            const isCatExpanded = expandedCats[mi][section];
+            
+            html += `<div id="meal-section-${mi}-${section}">
+                <div class="bg-light p-1 border-bottom border-top d-flex justify-content-between align-items-center cat-header" onclick="toggleCat(${mi}, '${section}')">
+                    <span class="section-badge shadow-sm" style="background:${sc}">${SECTION_LABELS[section]}</span>
+                    <span class="text-muted small pe-2 print-hide">${isCatExpanded ? '▼' : '▶'}</span>
+                </div>
+                <div class="table-responsive" style="display: ${isCatExpanded ? 'block' : 'none'};">
+                    <table class="table table-borderless table-sm mb-0 align-middle">
+                        <thead style="background: #fafafa; border-bottom: 1px solid #eee;">
+                            <tr class="text-center table-custom">
+                                <th style="width: 5%">Opt</th>
+                                <th style="width: 35%" class="text-start">Food Selection</th>
+                                <th style="width: 10%">Qty</th>
+                                <th style="width: 10%; color:var(--brand-orange)">Kcal</th>
+                                <th style="width: 10%; color:var(--brand-blue)">Prot</th>
+                                <th style="width: 10%; color:var(--brand-green)">Carbs</th>
+                                <th style="width: 10%; color:var(--brand-purple)">Fat</th>
+                                <th style="width: 10%" class="print-hide">Tools</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            let optAMacros = (md[section][0] && md[section][0].food && md[section][0].qty) ? calcMacros(findFood(md[section][0].food), md[section][0].qty) : null;
                     
             md[section].forEach((opt, oi) => {
-                const food = findFood(opt.food);
-                const macros = food ? calcMacros(food, opt.qty) : null;
+                const food = findFood(opt.food), macros = food ? calcMacros(food, opt.qty) : null;
                 const bg = oi % 2 === 0 ? 'bg-white' : 'bg-light';
-                const optLabel = String.fromCharCode(65 + oi);
+                const qtyPlaceholder = food && food.unit && food.unit.toLowerCase() === 'unit' ? 'uds' : 'g';
+                let isKcalWarning = (oi > 0 && macros && optAMacros && Math.abs(macros.kcal - optAMacros.kcal) > 50);
+                const kcalColor = isKcalWarning ? '#ff9800' : 'var(--brand-orange)';
                 
-                html += `<tr class="${bg} text-center" style="font-size: 0.85rem;">
-                    <td><span class="opt-label-circle shadow-sm" style="background:${sc}">${optLabel}</span></td>
+                html += `<tr class="${bg} text-center" style="font-size: 0.85rem;" id="meal-row-${mi}-${section}-${oi}">
+                    <td><span class="opt-label-circle shadow-sm" style="background:${sc}">${String.fromCharCode(65 + oi)}</span></td>
                     <td class="text-start">
                         <div class="food-wrap">
-                            <input class="form-control form-control-sm" placeholder="Search food..." value="${opt.food.replace(/"/g, '&quot;')}" data-mi="${mi}" data-section="${section}" data-oi="${oi}" oninput="handleFoodInput(this)" onblur="hideAC(this)">
+                            <input class="form-control form-control-sm fw-bold" placeholder="Search ${SECTION_LABELS[section]}..." value="${opt.food.replace(/"/g, '&quot;')}" data-mi="${mi}" data-section="${section}" data-oi="${oi}" oninput="handleFoodInput(this)" onblur="hideAC(this)">
                             <div class="autocomplete" id="ac-${mi}-${section}-${oi}" style="display:none"></div>
                         </div>
                     </td>
-                    <td>
-                        <input class="form-control form-control-sm text-center" type="number" placeholder="g" value="${opt.qty}" onchange="mealData[${mi}]['${section}'][${oi}].qty=this.value;renderMeals()">
-                    </td>
-                    <td class="fw-bold" style="color:${macros ? 'var(--brand-orange)' : '#ccc'}">${macros ? macros.kcal : '—'}</td>
+                    <td><input class="form-control form-control-sm text-center fw-bold" type="number" placeholder="${qtyPlaceholder}" value="${opt.qty}" onchange="mealData[${mi}]['${section}'][${oi}].qty=this.value;renderMeals()"></td>
+                    <td class="fw-bold" style="color:${macros ? kcalColor : '#ccc'};">${macros ? macros.kcal + (isKcalWarning ? ' ⚠️' : '') : '—'}</td>
                     <td class="fw-bold" style="color:${macros ? 'var(--brand-blue)' : '#ccc'}">${macros ? macros.protein : '—'}</td>
                     <td class="fw-bold" style="color:${macros ? 'var(--brand-green)' : '#ccc'}">${macros ? macros.carbs : '—'}</td>
                     <td class="fw-bold" style="color:${macros ? 'var(--brand-purple)' : '#ccc'}">${macros ? macros.fat : '—'}</td>
-                    <td>
-                        ${oi === 0 && opt.food && opt.qty ? `<button class="btn-autofill" onclick="suggestEquivalents('${opt.food.replace(/'/g, "\\'")}', '${opt.qty}', '${section}', ${mi}, ${oi})">Auto-fill</button>` : ''}
-                    </td>
+                    <td class="print-hide">${oi === 0 && opt.food && opt.qty ? `<button class="btn-autofill" onclick="suggestEquivalents('${opt.food.replace(/'/g, "\\'")}', '${opt.qty}', '${section}', ${mi}, ${oi})">Auto-fill</button>` : ''}</td>
                 </tr>`;
             });
             
-            // Fila de promedios
             const filled = md[section].filter(o => findFood(o.food) && o.qty);
-            const avg = arr => arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '—';
-            const aKcal = filled.map(o => calcMacros(findFood(o.food), o.qty).kcal);
-            const aProt = filled.map(o => calcMacros(findFood(o.food), o.qty).protein);
-            const aCarbs = filled.map(o => calcMacros(findFood(o.food), o.qty).carbs);
-            const aFat = filled.map(o => calcMacros(findFood(o.food), o.qty).fat);
             
-            html += `<tr style="background:${ml}; font-size: 0.8rem;" class="text-center border-top">
-                    <td></td>
-                    <td class="text-end text-muted fst-italic pe-3">Avg per option &rarr;</td>
-                    <td></td>
-                    <td class="fw-bold" style="color:var(--brand-orange)">${avg(aKcal)}</td>
-                    <td class="fw-bold" style="color:var(--brand-blue)">${avg(aProt)}</td>
-                    <td class="fw-bold" style="color:var(--brand-green)">${avg(aCarbs)}</td>
-                    <td class="fw-bold" style="color:var(--brand-purple)">${avg(aFat)}</td>
-                    <td></td>
-                </tr>
-                </tbody></table></div>`;
+            if(filled.length > 0) {
+                const aK = filled.map(o => calcMacros(findFood(o.food), o.qty).kcal).reduce((a,b)=>a+b,0)/filled.length;
+                const aP = filled.map(o => calcMacros(findFood(o.food), o.qty).protein).reduce((a,b)=>a+b,0)/filled.length;
+                const aC = filled.map(o => calcMacros(findFood(o.food), o.qty).carbs).reduce((a,b)=>a+b,0)/filled.length;
+                const aF = filled.map(o => calcMacros(findFood(o.food), o.qty).fat).reduce((a,b)=>a+b,0)/filled.length;
+                
+                mealSumKcal += aK; mealSumProt += aP; mealSumCarbs += aC; mealSumFat += aF;
+
+                html += `<tr style="background:${ml}; font-size: 0.8rem;" class="text-center border-top">
+                        <td></td><td class="text-end text-muted fst-italic pe-3">Avg per option &rarr;</td><td></td>
+                        <td class="fw-bold" style="color:var(--brand-orange)">${aK.toFixed(1)}</td>
+                        <td class="fw-bold" style="color:var(--brand-blue)">${aP.toFixed(1)}</td>
+                        <td class="fw-bold" style="color:var(--brand-green)">${aC.toFixed(1)}</td>
+                        <td class="fw-bold" style="color:var(--brand-purple)">${aF.toFixed(1)}</td>
+                        <td class="print-hide"></td>
+                    </tr>`;
+            }
+            html += `</tbody></table></div></div>`;
         });
-        html += `</div>`;
+
+        // CAJA DE TEXTO LIBRE PARA VERDURAS (Solo en comidas principales)
+        if (!isExtraTable) {
+            html += `
+            <div class="p-2 border-top bg-white d-flex align-items-center gap-2" id="veg-block-${mi}">
+                <label class="small fw-bold mb-0" style="color:#27AE60; white-space:nowrap;">🥦 Veggies Portion:</label>
+                <input type="text" class="form-control form-control-sm border-0" style="background:#f9f9f9;" placeholder="e.g. 150g Mixed veggies, big side salad..." value="${md.vegText || ''}" onchange="mealData[${mi}].vegText=this.value">
+            </div>`;
+        }
+
+        // BARRA DE PROGRESO DE LA COMIDA (Oculta en el PDF)
+        if (!isExtraTable && md.kcalTarget) {
+            const remK = md.kcalTarget ? Math.round(md.kcalTarget - mealSumKcal) : null;
+            const remP = md.protTarget ? +(md.protTarget - mealSumProt).toFixed(1) : null;
+            const remC = md.carbsTarget ? +(md.carbsTarget - mealSumCarbs).toFixed(1) : null;
+            const remF = md.fatTarget ? +(md.fatTarget - mealSumFat).toFixed(1) : null;
+
+            const cC = val => val === null ? 'text-muted' : (val > 0 ? 'text-danger fw-bold' : 'text-success fw-bold');
+            const fD = (val, unit = '') => val === null ? '—' : (val > 0 ? '+' : '') + val + unit;
+
+            html += `
+            <div class="p-3 border-top d-flex justify-content-between align-items-center print-hide" style="background-color: #f8f9fa; font-size: 0.9rem;">
+                <div>
+                    <strong>Meal Total:</strong> 
+                    <span class="ms-2 fw-bold" style="color:var(--brand-orange)">${Math.round(mealSumKcal)} kcal</span>
+                    <span class="ms-2" style="color:var(--brand-blue)">${mealSumProt.toFixed(1)}g P</span>
+                    <span class="ms-2" style="color:var(--brand-green)">${mealSumCarbs.toFixed(1)}g C</span>
+                    <span class="ms-2" style="color:var(--brand-purple)">${mealSumFat.toFixed(1)}g F</span>
+                </div>
+                <div class="text-end px-3 py-1 rounded" style="background-color: #fff; border: 1px dashed #ccc;">
+                    <strong>Remaining:</strong> 
+                    <span class="ms-2 ${cC(remK)}">${fD(remK, ' kcal')}</span>
+                    <span class="ms-2 ${cC(remP)}">${fD(remP, 'g')} P</span>
+                    <span class="ms-2 ${cC(remC)}">${fD(remC, 'g')} C</span>
+                    <span class="ms-2 ${cC(remF)}">${fD(remF, 'g')} F</span>
+                </div>
+            </div>`;
+        }
+        html += `</div></div>`; // Cierra wrap y block
     }
     container.innerHTML = html;
     updateSummary();
@@ -509,22 +773,29 @@ function renderMeals() {
 
 function updateSummary() {
     let rows = '', totalK = 0, totalP = 0, totalC = 0, totalF = 0, count = 0;
+    const mConfig = getMealConfig(numMeals);
     
-    for (let mi = 0; mi < numMeals; mi++) {
+    for (let mi = 0; mi < mConfig.names.length; mi++) {
         const md = mealData[mi];
-        const allOpts = ['carbs', 'protein', 'fat'].flatMap(s => md[s]);
+        let catsToRender = SECTION_CATS;
+        if (mConfig.cols[mi] === 'dessert') catsToRender = { desserts: 'DESSERTS', snacks: 'SNACKS', ...SECTION_CATS };
+        if (mConfig.cols[mi] === 'pre_workout') catsToRender = { snacks: 'SNACKS', ...SECTION_CATS };
+
+        const allOpts = Object.keys(catsToRender).flatMap(s => md[s]);
         const filled = allOpts.filter(o => findFood(o.food) && o.qty);
         if (!filled.length) continue;
         
-        const aK = filled.reduce((s, o) => s + calcMacros(findFood(o.food), o.qty).kcal, 0) / filled.length;
-        const aP = filled.reduce((s, o) => s + calcMacros(findFood(o.food), o.qty).protein, 0) / filled.length;
-        const aC = filled.reduce((s, o) => s + calcMacros(findFood(o.food), o.qty).carbs, 0) / filled.length;
-        const aF = filled.reduce((s, o) => s + calcMacros(findFood(o.food), o.qty).fat, 0) / filled.length;
-        
+        const sumAvg = (metric) => Object.keys(catsToRender).reduce((total, sec) => {
+            const secFilled = md[sec].filter(o => findFood(o.food) && o.qty);
+            if(!secFilled.length) return total;
+            return total + (secFilled.reduce((s, o) => s + calcMacros(findFood(o.food), o.qty)[metric], 0) / secFilled.length);
+        }, 0);
+
+        const aK = sumAvg('kcal'), aP = sumAvg('protein'), aC = sumAvg('carbs'), aF = sumAvg('fat');
         totalK += aK; totalP += aP; totalC += aC; totalF += aF; count++;
         
         rows += `<tr>
-            <td class="fw-bold" style="color:${MEAL_COLORS[mi]}">${MEAL_NAMES[mi]}</td>
+            <td class="fw-bold" style="color:${MEAL_COLORS[mi] || '#000'}">${mConfig.names[mi]}</td>
             <td class="fw-bold" style="color:var(--brand-orange)">${Math.round(aK)}</td>
             <td style="color:var(--brand-blue)">${aP.toFixed(1)}g</td>
             <td style="color:var(--brand-green)">${aC.toFixed(1)}g</td>
@@ -534,55 +805,110 @@ function updateSummary() {
     
     if (!count) { document.getElementById('daily-summary').innerHTML = ''; return; }
     
-    const tK = parseInt(document.getElementById('tKcal').value) || 0;
-    const tP = parseInt(document.getElementById('tProt').value) || 0;
-    const tC = parseInt(document.getElementById('tCarbs').value) || 0;
-    const tF = parseInt(document.getElementById('tFat').value) || 0;
-    
-    const dK = tK ? Math.round(totalK - tK) : null;
-    const dP = tP ? +(totalP - tP).toFixed(1) : null;
-    const dC = tC ? +(totalC - tC).toFixed(1) : null;
-    const dF = tF ? +(totalF - tF).toFixed(1) : null;
-    
-    const colorClass = (val) => val === null ? 'text-muted' : (val > 0 ? 'text-danger fw-bold' : 'text-success fw-bold');
-    const formatDiff = (val, unit = '') => val === null ? '—' : (val > 0 ? '+' : '') + val + unit;
-
     document.getElementById('daily-summary').innerHTML = `<div class="summary-card">
         <h5 class="fw-bold mb-3">Daily Summary</h5>
         <div class="table-responsive">
             <table class="table table-sm text-center align-middle mb-0">
-                <thead>
-                    <tr class="table-custom">
-                        <th class="text-start">Meal</th>
-                        <th style="color:var(--brand-orange)">Kcal</th>
-                        <th style="color:var(--brand-blue)">Protein</th>
-                        <th style="color:var(--brand-green)">Carbs</th>
-                        <th style="color:var(--brand-purple)">Fat</th>
-                    </tr>
-                </thead>
+                <thead><tr class="table-custom"><th class="text-start">Meal</th><th style="color:var(--brand-orange)">Kcal</th><th style="color:var(--brand-blue)">Protein</th><th style="color:var(--brand-green)">Carbs</th><th style="color:var(--brand-purple)">Fat</th></tr></thead>
                 <tbody style="font-size: 0.9rem;">
                     ${rows}
                     <tr class="table-light border-top">
-                        <td class="fw-bold text-start">Total</td>
+                        <td class="fw-bold text-start">Current Plan Total</td>
                         <td class="fw-bold fs-6" style="color:var(--brand-orange)">${Math.round(totalK)}</td>
                         <td class="fw-bold fs-6">${totalP.toFixed(1)}g</td>
                         <td class="fw-bold fs-6">${totalC.toFixed(1)}g</td>
                         <td class="fw-bold fs-6">${totalF.toFixed(1)}g</td>
                     </tr>
-                    ${tK ? `<tr>
-                        <td class="text-start text-muted fst-italic small">Difference vs Target</td>
-                        <td class="${colorClass(dK)} small">${formatDiff(dK)}</td>
-                        <td class="${colorClass(dP)} small">${formatDiff(dP, 'g')}</td>
-                        <td class="${colorClass(dC)} small">${formatDiff(dC, 'g')}</td>
-                        <td class="${colorClass(dF)} small">${formatDiff(dF, 'g')}</td>
-                    </tr>` : ''}
                 </tbody>
             </table>
         </div>
     </div>`;
 }
 
-// --- 6. INICIALIZAR LA APP ---
+// --- 7. EXPORTACIÓN A PDF (INTELIGENTE) ---
+function exportPDF() {
+    // 1. Rellenar cabecera PDF con los datos del formulario
+    document.getElementById('pdfName').innerText = document.getElementById('cName').value || '-';
+    const goalEl = document.getElementById('cGoal');
+    document.getElementById('pdfGoal').innerText = goalEl.options[goalEl.selectedIndex].text;
+    const actEl = document.getElementById('calcActivity');
+    document.getElementById('pdfActivity').innerText = actEl.options[actEl.selectedIndex].text;
+    
+    const w = document.getElementById('calcWeight').value;
+    const h = document.getElementById('calcHeight').value;
+    const a = document.getElementById('calcAge').value;
+    const g = document.getElementById('calcGender').value;
+    document.getElementById('pdfStats').innerText = `${w ? w+'kg' : '-'} / ${h ? h+'cm' : '-'} / ${a ? a+'yo' : '-'} (${g})`;
+    
+    document.getElementById('pdfKcal').innerText = document.getElementById('tKcal').value || '0';
+    document.getElementById('pdfProt').innerText = document.getElementById('tProt').value || '0';
+    document.getElementById('pdfCarbs').innerText = document.getElementById('tCarbs').value || '0';
+    document.getElementById('pdfFat').innerText = document.getElementById('tFat').value || '0';
+
+    // 2. Desplegar temporalmente todo para imprimir
+    const originalExpandedMeals = { ...expandedMeals };
+    const originalExpandedCats = JSON.parse(JSON.stringify(expandedCats)); 
+    const mConfig = getMealConfig(numMeals);
+    
+    for(let i=0; i < mConfig.names.length; i++) {
+        expandedMeals[i] = true;
+        Object.keys(ALL_CATS).forEach(k => expandedCats[i][k] = true);
+    }
+    renderMeals(); 
+    
+    // 3. Ocultar lo que esté vacío
+    setTimeout(() => {
+        for(let mi = 0; mi < mConfig.names.length; mi++) {
+            const md = mealData[mi];
+            let catsToRender = SECTION_CATS;
+            if (mConfig.cols[mi] === 'dessert') catsToRender = { desserts: 'DESSERTS', snacks: 'SNACKS', ...SECTION_CATS };
+            if (mConfig.cols[mi] === 'pre_workout') catsToRender = { snacks: 'SNACKS', ...SECTION_CATS };
+            
+            let mealHasData = false;
+
+            // Ocultar categorías o filas vacías
+            Object.keys(catsToRender).forEach(section => {
+                const sectionData = md[section];
+                const filledRows = sectionData.filter(o => findFood(o.food) && o.qty);
+                const sectionEl = document.getElementById(`meal-section-${mi}-${section}`);
+                
+                if (filledRows.length === 0) {
+                    if(sectionEl) sectionEl.classList.add('d-print-none');
+                } else {
+                    mealHasData = true;
+                    sectionData.forEach((opt, oi) => {
+                        const rowEl = document.getElementById(`meal-row-${mi}-${section}-${oi}`);
+                        if(rowEl && (!findFood(opt.food) || !opt.qty)) rowEl.classList.add('d-print-none');
+                    });
+                }
+            });
+            
+            // Ocultar caja de Verduras si está vacía
+            const vegBlockEl = document.getElementById(`veg-block-${mi}`);
+            if (vegBlockEl) {
+                if (!md.vegText || md.vegText.trim() === '') vegBlockEl.classList.add('d-print-none');
+                else mealHasData = true;
+            }
+
+            // Ocultar comida entera si no tiene nada
+            const mealBlockEl = document.getElementById(`meal-block-${mi}`);
+            if (!mealHasData && mealBlockEl) mealBlockEl.classList.add('d-print-none');
+        }
+        
+        // 4. Imprimir
+        window.print();
+        
+        // 5. Restaurar acordeones
+        setTimeout(() => {
+            document.querySelectorAll('.d-print-none').forEach(el => el.classList.remove('d-print-none'));
+            expandedMeals = originalExpandedMeals;
+            expandedCats = originalExpandedCats;
+            renderMeals();
+        }, 500);
+        
+    }, 100);
+}
+
 loadFoodData();
 </script>
 
