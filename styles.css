@@ -1,0 +1,65 @@
+  :root {
+            --brand-orange: #FF6B1A;
+            --brand-blue: #1A5276;
+            --brand-green: #1E6B3A;
+            --brand-purple: #6C3483;
+            --bg-light: #f4f7f6;
+        }
+
+        body { background-color: var(--bg-light); color: #1a1a1a; font-family: 'Segoe UI', sans-serif; }
+        
+        .header-custom {
+            background: var(--brand-orange); color: #fff; border-radius: 12px;
+            padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(255, 107, 26, 0.2);
+        }
+        .target-item { background: #fff; border-left: 4px solid #ddd; padding: 12px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .meal-block { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .meal-header { padding: 1rem 1.5rem; color: white; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: background 0.2s;}
+        .meal-header:hover { filter: brightness(1.1); }
+        .food-wrap { position: relative; }
+        
+        .autocomplete {
+            position: absolute; top: 100%; left: 0; right: 0; background: #fff;
+            border: 1px solid #ddd; border-radius: 8px; z-index: 1050; max-height: 200px;
+            overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .ac-item { padding: 8px 12px; font-size: 0.85rem; cursor: pointer; border-bottom: 1px solid #f0f0f0; text-align: left; }
+        .ac-item:hover { background: #fff5f0; }
+        .summary-card { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); }
+        .btn-autofill { background: var(--bg-light); border: 1px solid #ddd; border-radius: 4px; font-size: 0.75rem; padding: 2px 6px; cursor: pointer; }
+        .btn-autofill:hover { background: #e0e0e0; }
+        
+        .opt-label-circle { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 50%; color: white; font-weight: bold; font-size: 0.7rem; }
+        .section-badge { color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        
+        .cat-header { cursor: pointer; transition: background 0.2s; }
+        .cat-header:hover { background: #e9ecef !important; }
+
+        /* CABECERA PARA EL PDF (Oculta en pantalla) */
+        .print-header-layout { display: none; }
+        
+        /* ESTILOS DE IMPRESIÓN PROFESIONALES */
+        @media print {
+            @page { margin: 1cm; }
+            body { background: white !important; font-size: 11px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            
+            /* Ocultar UI de la app */
+            .btn, .autocomplete, #addFoodForm, .header-custom, .print-hide, .card-setup { display: none !important; }
+            
+            /* Mostrar cabecera PDF */
+            .print-header-layout { display: block !important; margin-bottom: 2rem; }
+            
+            /* Hacer que inputs parezcan texto estático */
+            input, select { border: none !important; background: transparent !important; padding: 0 !important; box-shadow: none !important; color: #000 !important; font-weight: bold; -webkit-appearance: none; font-size: 11px !important; }
+            ::placeholder { color: transparent !important; } 
+            
+            /* Ajustes para evitar cortes de página en medio de una comida */
+            .meal-block { box-shadow: none; border: 2px solid #e0e0e0 !important; break-inside: avoid; margin-bottom: 1.5rem !important; }
+            .meal-header { break-after: avoid; padding: 0.5rem 1rem !important;}
+            
+            .table-sm td, .table-sm th { padding: 0.15rem !important; }
+            th:last-child, td:last-child { display: none !important; } /* Ocultar columna Tools */
+            
+            /* Forzar colores */
+            .meal-header, .opt-label-circle, .section-badge { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
